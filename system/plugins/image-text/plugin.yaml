@@ -1,0 +1,12 @@
+name: Chèn chữ lên ảnh
+name_en: "Text on images"
+slug: image-text
+version: 1.0.0
+description: Chèn câu hook lên ảnh bằng code, không nhờ AI vẽ chữ, nên chữ tiếng Việt luôn đúng dấu. Giữ nguyên khung và tỉ lệ ảnh gốc, không crop. Bốn khuôn chữ (trên, dưới, dải đặc, giữa) để cả loạt ảnh không lộ một khuôn, cỡ chữ tự co cho vừa khung, thêm tên thương hiệu ở góc nếu muốn. Ảnh ra lưu vào attachments/chen-chu/ của brain.
+description_en: "Puts a hook line on an image with code instead of asking an AI to draw the text, so Vietnamese diacritics always come out right. Keeps the original frame and aspect ratio, never crops. Four text layouts (top, bottom, solid band, centre) so a series does not show one template, the font size shrinks to fit, and a brand name can go in a corner. Output is saved to the brain's attachments/chen-chu/."
+author: Javis (bundled)
+enabled: true
+min_mode: safe
+tools:
+  - javis_image_text
+hooks: []
