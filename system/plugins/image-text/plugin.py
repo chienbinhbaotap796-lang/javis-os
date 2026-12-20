@@ -103,7 +103,7 @@ def render(src, dst, text, layout="bottom", brand="", text_color="FFFFFF", band_
     nen = goc.convert("RGBA")
     den = Image.new("RGBA", (w, h), (0, 0, 0, 255))
     le = int(min(w, h) * 0.07)
-    co_lon, co_nho = int(min(w, h) * 0.078), max(14, int(min(w, h) * 0.032))
+    co_lon, co_nho = int(min(w, h) * 0.056), max(14, int(min(w, h) * 0.032))
     mau_chu = _mau(text_color, (255, 255, 255))
     overlay = min(0.9, max(0.0, float(overlay)))
     draw = ImageDraw.Draw(nen)
