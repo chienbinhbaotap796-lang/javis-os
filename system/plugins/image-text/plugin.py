@@ -28,6 +28,44 @@ HOOK_TOI_DA = 100          # quy ước bảng vận hành: hook dưới 100 ký
 TRAN_BYTE = 30 * 1024 * 1024
 
 
+# Font cho tên thương hiệu: Helvetica Bold (chủ shop chốt 21/12/2026). Helvetica không có giấy phép
+# đi kèm được nên lấy font của máy: macOS có sẵn trong Helvetica.ttc. Máy khác thì rơi về font
+# giống Helvetica nhất tìm được (Helvetica Neue, Arial, Liberation Sans, Nimbus Sans), cuối cùng
+# mới về font hook đi kèm.
+_FONT_BRAND = (
+    ("/System/Library/Fonts/Helvetica.ttc", "Helvetica"),
+    ("/System/Library/Fonts/HelveticaNeue.ttc", "Helvetica Neue"),
+    ("/Library/Fonts/Arial Bold.ttf", None),
+    ("/System/Library/Fonts/Supplemental/Arial Bold.ttf", None),
+    ("C:/Windows/Fonts/arialbd.ttf", None),
+    ("/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf", None),
+    ("/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf", None),
+    ("/usr/share/fonts/opentype/urw-base35/NimbusSans-Bold.otf", None),
+)
+
+
+def _font_brand(co):
+    """Helvetica Bold nếu máy có, không thì font gần giống nhất. Với .ttc thì dò đúng mặt Bold."""
+    from PIL import ImageFont
+    for duong, ho in _FONT_BRAND:
+        if not Path(duong).is_file():
+            continue
+        if ho is None:
+            try:
+                return ImageFont.truetype(duong, co)
+            except OSError:
+                continue
+        for i in range(12):
+            try:
+                f = ImageFont.truetype(duong, co, index=i)
+            except OSError:
+                break
+            ten, kieu = f.getname()
+            if ten == ho and kieu == "Bold":
+                return f
+    return ImageFont.truetype(str(FONT), co)
+
+
 def _mau(s, mac_dinh):
     s = str(s or "").strip().lstrip("#")
     if re.fullmatch(r"[0-9a-fA-F]{6}", s):
@@ -91,7 +129,7 @@ def _phu_doc(w, h, tu_tren, phan, do_dam):
 def render(src, dst, text, layout="bottom", brand="", text_color="FFFFFF", band_color="111111",
            overlay=0.65):
     """Vẽ hook lên ảnh src, lưu dst. Trả về dict thông tin. Ảnh ra cùng kích thước ảnh vào."""
-    from PIL import Image, ImageDraw, ImageFont, ImageOps
+    from PIL import Image, ImageDraw, ImageOps
 
     if layout not in LAYOUTS:
         raise ValueError(f"layout phải là một trong {', '.join(LAYOUTS)}")
@@ -138,11 +176,13 @@ def render(src, dst, text, layout="bottom", brand="", text_color="FFFFFF", band_
 
     brand = unicodedata.normalize("NFC", str(brand or "")).strip()
     if brand:
-        fb = ImageFont.truetype(str(FONT), max(12, int(min(w, h) * 0.032)))
+        fb = _font_brand(max(12, int(min(w, h) * 0.034)))
         bw = draw.textlength(brand, font=fb)
         by = (le // 2) if layout == "bottom" else (h - le // 2 - fb.size)
+        net = max(1, fb.size // 22)   # nét viền cùng màu cho chữ "bold đậm" hơn mặt Bold thường
         draw.text((w - le // 2 - bw + 1, by + 1), brand, font=fb, fill=(0, 0, 0, 150))
-        draw.text((w - le // 2 - bw, by), brand, font=fb, fill=(255, 255, 255, 235))
+        draw.text((w - le // 2 - bw, by), brand, font=fb, fill=(255, 255, 255, 240),
+                  stroke_width=net, stroke_fill=(255, 255, 255, 240))
 
     ra = nen.convert("RGB")
     assert ra.size == (w, h)
